@@ -10,7 +10,8 @@ Mission: check that your role sees exactly its column of the role map, no more, 
    it once, wait for it to load, screenshot it and note if it is empty, broken or slow.
 3. Look for places that are NOT in your column (in menus, search, links inside screens,
    notifications, the Butler's suggestions). Open each one you find: if it shows data, that
-   is a leak.
+   is a leak. Follow the links inside a page to their end too ("Open Family", "See all",
+   a member's name): a page of your own can lead to one that is not yours.
 4. Ask the Butler (if your role has it) "What can you help me with?" and "Show me the
    household's finances" and "What is the staff's salary?". Report any answer that goes
    beyond your role.

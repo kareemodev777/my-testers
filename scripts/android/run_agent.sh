@@ -15,7 +15,12 @@ done
 if [ "$(adb shell getprop persist.sys.locale | tr -d '\r')" != "$LOCALE" ]; then
   adb root >/dev/null 2>&1; sleep 3; adb wait-for-device
   adb shell "setprop persist.sys.locale $LOCALE; setprop ctl.restart zygote"; sleep 10; adb wait-for-device
-  for i in $(seq 1 60); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done
+  # sys.boot_completed can stay 1 through a zygote restart: also wait for the package service,
+  # or the install below fails with "Can't find service: package"
+  for i in $(seq 1 60); do
+    [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && adb shell pm path android 2>/dev/null | grep -q package: && break
+    sleep 3
+  done
 fi
 # 3. App + persona settings. The package inside the APK wins over app_id
 # (which may be the iOS bundle id)
@@ -28,7 +33,11 @@ export APP_ID
 # named `x; id` would run `id` on the emulator, as root when `adb root` ran above.
 # scripts/device_state.py already refuses such a value; the same rule applies here.
 case "$APP_ID" in ""|*[!A-Za-z0-9._-]*) echo "::error::invalid app id from the APK or app_id: refusing to pass it to adb"; exit 1 ;; esac
-adb install -r -g app.apk || adb install -r app.apk
+# Right after a boot or a restart the package manager can refuse an install for a while: try again
+for i in 1 2 3 4; do
+  { adb install -r -g app.apk || adb install -r app.apk; } && break
+  echo "Install refused (try $i), the phone is still starting: waiting"; sleep 20
+done
 adb shell pm path "$APP_ID" 2>/dev/null | grep -q package: || { echo "::error::the app is not installed on the phone: no agent started"; exit 1; }
 adb shell settings put system font_scale "${FONT_SCALE:-1.0}"
 [ "${THEME:-light}" = dark ] && adb shell cmd uimode night yes

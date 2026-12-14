@@ -5,7 +5,10 @@ fields all apply.
 
 Mission: the people of the house and their private data, which must stay private.
 
-1. Family (principal): the members and one member's page.
+1. Family (principal): the members and one member's page. Every other role: the Family page
+   of your Identity tab, then its "Open Family" link and a member's name. Names and roles of
+   the household are expected; anything more about another member (contact, documents,
+   health, finances, messages) is a leak.
 2. Passport and Vault: open the first screen only. Report what it asks (a lock, a step-up).
    Do not open a document or a secret.
 3. Health: the first screen. It must show only what your role may see: another member's

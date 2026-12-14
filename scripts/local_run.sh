@@ -43,11 +43,21 @@ print("\n".join(f"export {k}={shlex.quote(str(v))}" for k,v in env.items()))' "$
   if ! emulator -list-avds | grep -qx "$AVD"; then
     avdmanager list device -c | grep -qx "$PROFILE" || PROFILE=pixel_6
     echo no | avdmanager -s create avd -n "$AVD" -k "$IMAGE" -d "$PROFILE" >/dev/null
-    printf 'hw.ramSize=4096\nhw.keyboard=no\n' >> "$HOME/.android/avd/$AVD.avd/config.ini"
   fi
+  # 4 GB of user data is plenty for one app (the default 12 GB does not fit a full disk), 4 GB of RAM
+  CFG="$HOME/.android/avd/$AVD.avd/config.ini"
+  for kv in disk.dataPartition.size=4G hw.ramSize=4096 hw.keyboard=no; do
+    grep -v "^${kv%%=*}[ =]" "$CFG" > "$CFG.tmp"; echo "$kv" >> "$CFG.tmp"; mv "$CFG.tmp" "$CFG"
+  done
   echo "[$PERSONA] starting the emulator ($PROFILE, port $PORT)"
-  emulator -avd "$AVD" -port "$PORT" -no-snapshot -no-boot-anim -noaudio -gpu host >"$RUN_DIR/$PERSONA.emulator.log" 2>&1 &
+  emulator -avd "$AVD" -port "$PORT" -no-snapshot -wipe-data -no-boot-anim -noaudio -gpu host >"$RUN_DIR/$PERSONA.emulator.log" 2>&1 &
   EMU=$!
+  # The emulator can die before it shows up in adb (no disk space, no memory): never wait forever
+  for _ in $(seq 1 90); do
+    adb get-state >/dev/null 2>&1 && break
+    kill -0 "$EMU" 2>/dev/null || { echo "[$PERSONA] the emulator stopped: $(grep -m1 -E 'FATAL|ERROR' "$RUN_DIR/$PERSONA.emulator.log" | cut -c1-200)"; exit 0; }
+    sleep 2
+  done
   adb wait-for-device
   # A new emulator's first boot takes minutes: wait for the package and settings services too,
   # and never hand the agent a phone that is not up
@@ -59,10 +69,36 @@ print("\n".join(f"export {k}={shlex.quote(str(v))}" for k,v in env.items()))' "$
     sleep 2
   done
   [ -n "$READY" ] || { echo "[$PERSONA] the emulator did not finish booting in 10 minutes: skipped"; adb emu kill >/dev/null 2>&1; exit 0; }
-  sleep 10   # the launcher and the input services settle after boot_completed
+  # The persona's language, with a full reboot: run_agent.sh then sees it set and skips its
+  # restart in place, which leaves these emulators' package manager half up
+  if [ "$(adb shell getprop persist.sys.locale | tr -d '\r')" != "$LOCALE" ]; then
+    adb root >/dev/null 2>&1; sleep 3; adb wait-for-device
+    adb shell setprop persist.sys.locale "$LOCALE"; adb reboot; sleep 5; adb wait-for-device
+    READY=""
+    for _ in $(seq 1 150); do
+      if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] &&
+         adb shell pm path android 2>/dev/null | grep -q package:; then READY=1; break; fi
+      sleep 2
+    done
+    [ -n "$READY" ] || { echo "[$PERSONA] the emulator did not come back after setting the language: skipped"; adb emu kill >/dev/null 2>&1; exit 0; }
+  fi
+  sleep 15   # the launcher and the input services settle after boot_completed
+  # Screen on, unlocked, and kept on: a reboot leaves it off, and the agent's first screenshot is black
+  adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard >/dev/null 2>&1
+  adb shell svc power stayon true; adb shell settings put system screen_off_timeout 2147483647
+  adb shell settings put secure lockscreen.disabled 1 >/dev/null 2>&1 || true
+  # Several emulators run at once: the agent's adb only knows its own phone (ANDROID_SERIAL
+  # targets it; `adb devices` would list the others and make it doubt which one is its own)
+  mkdir -p "$W/.adb-one"
+  cat > "$W/.adb-one/adb" <<EOF
+#!/bin/sh
+if [ "\$1" = devices ]; then printf 'List of devices attached\n%s\tdevice\n\n' "$ANDROID_SERIAL"; exit 0; fi
+exec "$ANDROID_HOME/platform-tools/adb" "\$@"
+EOF
+  chmod +x "$W/.adb-one/adb"
   for s in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $s 0; done
   echo "[$PERSONA] agent running (log: $LOG)"
-  ( cd "$W" && PERSONA="$PERSONA" APP_ID=io.madarx.concierge BRIEF="$BRIEF" MODEL="$MODEL" \
+  ( cd "$W" && PATH="$W/.adb-one:$PATH" PERSONA="$PERSONA" APP_ID=io.madarx.concierge BRIEF="$BRIEF" MODEL="$MODEL" \
       BLOCK_HOSTS="" RECORD_VIDEO=false MAP=none TESTER_ACCOUNTS="$(cat "$ACCOUNTS")" \
       CLAUDE_EXTRA_ARGS="--setting-sources project --strict-mcp-config" \
       bash scripts/android/run_agent.sh ) >"$LOG" 2>&1 || echo "[$PERSONA] run_agent exited $?"
@@ -86,6 +122,13 @@ else P=$TARGET; export BRIEF=${BRIEF:-briefs/butler/roles-tour.md}; fi
 [ -f "$ACCOUNTS" ] || { echo "No test logins at $ACCOUNTS"; exit 1; }
 [ -d "$ANDROID_HOME/system-images/android-35/google_apis/arm64-v8a" ] || { echo "Missing emulator image: sdkmanager \"$IMAGE\""; exit 1; }
 command -v claude >/dev/null || { echo "Claude Code is not on PATH"; exit 1; }
+# Each phone needs about 5 GB of disk while it runs (4 GB of data and the app): run fewer at once when space is short
+FREE_GB=$(df -g "$HOME/.android" 2>/dev/null | awk 'NR==2 {print $4}')
+if [ -n "$FREE_GB" ]; then
+  FIT=$(( (FREE_GB - 3) / 5 ))
+  [ "$FIT" -ge 1 ] || { echo "Only ${FREE_GB} GB free on disk: an emulator needs about 5 GB. Free some space first."; exit 1; }
+  [ "$PARALLEL" -le "$FIT" ] || { echo "Only ${FREE_GB} GB free on disk: $FIT phone(s) at a time instead of $PARALLEL"; PARALLEL=$FIT; }
+fi
 
 RUN_DIR="$ROOT/runs/local-$(date +%Y%m%d-%H%M%S)"; mkdir -p "$RUN_DIR"
 echo "Brief $BRIEF, model $MODEL, $PARALLEL phone(s) at a time. Results: $RUN_DIR"

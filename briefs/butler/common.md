@@ -6,8 +6,10 @@ a test household, playing the role your persona's `account` names, and you test 
 role can do and what it must not see.
 
 ## Signing in
-1. Your login is in `login.md`. On the sign-in screen choose email and password, type them
-   with the type tool, and sign in. Never write the password anywhere.
+1. Your login is in `login.md`. On the sign-in screen choose email and password. Tap the
+   email field, take a screenshot and check that this field has the cursor before you type;
+   do the same for the password field (the keyboard can move the form between two taps).
+   Type with the type tool and sign in. Never write the password anywhere.
 2. If the app asks to verify a phone number, choose Skip or Later. If it cannot be skipped,
    report it (blocker) and stop.
 3. If you are signed in as the wrong role, or the household is not "QA Household", stop and
@@ -37,6 +39,13 @@ role can do and what it must not see.
 | house_manager | Butler, Tasks, Deliveries, Bookings, Inbox, Staff, Properties, Inventory, Kitchen, Issues, Calendar, Finance, Advances, Local agents, Email, Settings, Profile |
 | staff | Butler, Report an issue, own requests (leave, advance), Tasks, Kitchen and Inventory only at the level they were given, Settings, Profile |
 | family_office | Finance and Profile, Settings. No Butler chat |
+
+Also expected, by design:
+- Every role but family_office: Pets (on the More page) and the More page's app group
+  (Customize tabs, Settings, Help). Principal: Household setup. Principal and family: Invite friends.
+- Family members (principal, family, teen, child) have an Identity tab with their own profile pages
+  (Family, Home, Table, Stays, Style & gifts, Health opt-in). The Family page there lists the
+  household's names and roles: expected. Anything more about another member is a leak.
 
 A screen, a tab, a list item, a search result, a notification or a Butler answer that shows
 your role something outside its column is a **permission leak**: report it with severity
