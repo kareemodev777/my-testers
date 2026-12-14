@@ -152,7 +152,10 @@ i=0; for p in $(echo "$P" | tr ',' ' '); do echo "$i:$p"; i=$((i + 1)); done |
 for p in $(echo "$P" | tr ',' ' '); do
   [ -f "$RUN_DIR/results-$p/results/$p/findings.json" ] && continue
   echo "[$p] no report: one more try"
-  rm -rf "$RUN_DIR/results-$p"
+  # keep the failed attempt beside the retry, so why it stopped can still be read
+  [ -d "$RUN_DIR/results-$p" ] && mv "$RUN_DIR/results-$p" "$RUN_DIR/failed-try-$p"
+  W1=$(cat "$RUN_DIR/$p.workdir" 2>/dev/null); [ -n "$W1" ] && [ -d "$W1/results" ] && cp -R "$W1/results" "$RUN_DIR/failed-try-$p/" 2>/dev/null
+  [ -f "$RUN_DIR/$p.log" ] && mv "$RUN_DIR/$p.log" "$RUN_DIR/failed-try-$p.log"
   bash "$0" --worker "10:$p" "$RUN_DIR"   # alone: port 5580, free once the others are done
 done
 rm -rf "${TMPDIR:-/tmp}/mat-work/$(basename "$RUN_DIR")"
