@@ -231,6 +231,10 @@ class RunAgentToolScope(unittest.TestCase):
         for rel in ("scripts/android/run_agent.sh", "scripts/ios/run_agent.sh", "scripts/web/run_agent.sh"):
             text = (ROOT / rel).read_text(encoding="utf-8")
             rules = re.findall(r"Read\([^)]*\)", text)
+            if rel == "scripts/android/run_agent.sh":
+                # A persona with a test account also reads its own login, added only then
+                self.assertEqual(rules[-1], "Read(login.md)", rel)
+                rules = rules[:-1]
             self.assertEqual(rules, EXPECTED_READ_RULES, rel)
 
 

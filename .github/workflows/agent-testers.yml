@@ -350,6 +350,7 @@ jobs:
           REPAIR: ${{ inputs.repair }}
           REPLAY_CLOSED_GROUP: ${{ inputs.replay_traces != '' && 'noinet' || '' }}
           REPLAY_PARAMS: ${{ inputs.replay_traces != '' && secrets.REPLAY_PARAMS || '' }}
+          TESTER_ACCOUNTS: ${{ inputs.replay_traces == '' && secrets.TESTER_ACCOUNTS || '' }}   # test logins, one per persona "account" (scripts/tester_login.py)
           APP_SOURCE: ${{ inputs.source_repo || github.repository }}
           APP_REF: ${{ inputs.ref }}
           APP_COMMIT: ${{ needs.build-android.outputs.app_commit }}

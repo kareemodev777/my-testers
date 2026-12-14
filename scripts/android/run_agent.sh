@@ -120,6 +120,19 @@ export ECR_REAL_ADB
 # in results/. No `cat`: Read covers the same files.
 ALLOWED="Bash(adb:*),Bash(python3 scripts/android/screen.py:*),Bash(python3 scripts/android/type.py:*),Bash(sleep:*),Bash(ls:*),Bash(mkdir:*),Read(AGENT_BRIEF.md),Read(briefs/**),Read(personas.json),Read(bug_report.md),Read(results/**),Write(./results/**),Edit(./results/**)"
 SETTINGS="Device: ${DEVICE}, font scale x${FONT_SCALE:-1.0}, theme ${THEME:-light}${A11Y}, language $LOCALE."
+# Test account: a persona with "account": "<key>" signs in with that key of the TESTER_ACCOUNTS
+# secret ({"<key>": {"email": "...", "password": "..."}}). Only this persona's login reaches the
+# agent, in login.md (outside results/), masked in the log and removed when the agent is done.
+ACCOUNT=$(python3 -c 'import json,os,sys; p={x["id"]: x for x in json.load(open("personas.json"))}; print(p[os.environ["PERSONA"]].get("account", ""))' 2>/dev/null)
+if [ -n "$ACCOUNT" ]; then
+  if ! TESTER_ACCOUNT="$ACCOUNT" python3 scripts/tester_login.py login.md; then
+    echo "::error::no login for this persona's account in the TESTER_ACCOUNTS secret"; exit 1
+  fi
+  ALLOWED="$ALLOWED,Read(login.md)"
+  SETTINGS="$SETTINGS Sign in with the test account in login.md (role: $ACCOUNT). Never write its password in a report."
+  trap 'rm -f login.md' EXIT
+fi
+unset TESTER_ACCOUNTS
 CODE=0
 # The map maker's agent, for the forms the robot could not pass: map_agent <model> <folder>
 map_agent() {

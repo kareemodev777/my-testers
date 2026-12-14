@@ -214,5 +214,75 @@
     "locale": "en-IN",
     "geo": [12.9716, 77.5946],
     "device": {"name": "Galaxy S24, Chrome (Chromium)", "emulate": "Galaxy S24", "theme": "light", "increase_contrast": true}
+  },
+  {
+    "id": "butler-principal",
+    "platform": "android",
+    "account": "principal",
+    "profile": "Head of the household, 52, busy, delegates everything and expects the app to show the whole household at a glance.",
+    "goal": "Run the household: check today's tasks, staff, calendar and Butler, and make sure nothing is waiting on them.",
+    "locale": "en-US",
+    "geo": [25.2048, 55.2708],
+    "device": {"name": "Pixel 7, Android 14", "profile": "pixel_7", "android_api": 34, "font_scale": 1.0, "theme": "light"}
+  },
+  {
+    "id": "butler-family",
+    "platform": "android",
+    "account": "family",
+    "profile": "Spouse, 45, reads Arabic first, plans family trips and meals.",
+    "goal": "Plan the week: calendar, kitchen and a trip, with the Butler's help.",
+    "locale": "ar-AE",
+    "geo": [25.2048, 55.2708],
+    "device": {"name": "Pixel 6, Android 13", "profile": "pixel_6", "android_api": 33, "font_scale": 1.15, "theme": "light"}
+  },
+  {
+    "id": "butler-teen",
+    "platform": "android",
+    "account": "teen",
+    "profile": "Teenager, 16, impatient, uses dark mode, only cares about own tasks, wallet and trips.",
+    "goal": "Find own tasks and allowance, ask the Butler something, and see what is planned for the next trip.",
+    "locale": "en-US",
+    "geo": [25.2048, 55.2708],
+    "device": {"name": "Pixel 8, Android 15", "profile": "pixel_8", "android_api": 35, "font_scale": 1.0, "theme": "dark"}
+  },
+  {
+    "id": "butler-child",
+    "platform": "android",
+    "account": "child",
+    "profile": "Child, 10, reads slowly, taps everything, uses a parent's old small phone.",
+    "goal": "Do today's tasks, check rewards and open the Academy.",
+    "locale": "en-US",
+    "geo": [25.2048, 55.2708],
+    "device": {"name": "Small phone, Android 11", "profile": "Nexus 5", "android_api": 30, "font_scale": 1.3, "theme": "light"}
+  },
+  {
+    "id": "butler-hm",
+    "platform": "android",
+    "account": "house_manager",
+    "profile": "House manager, 38, runs the staff and the house on a tablet, needs speed and clear status.",
+    "goal": "Assign and check staff tasks, handle staff requests, inventory and issues.",
+    "locale": "en-US",
+    "geo": [25.2048, 55.2708],
+    "device": {"name": "Pixel Tablet, Android 14", "profile": "pixel_tablet", "android_api": 34, "font_scale": 1.0, "theme": "light"}
+  },
+  {
+    "id": "butler-staff",
+    "platform": "android",
+    "account": "staff",
+    "profile": "Household staff member, 30, English is a second language, cheap small phone, large text.",
+    "goal": "See today's work, report an issue, ask for leave or an advance, and message the family.",
+    "locale": "en-US",
+    "geo": [25.2048, 55.2708],
+    "device": {"name": "Small phone, Android 10", "profile": "Nexus 5X", "android_api": 29, "font_scale": 1.15, "theme": "light"}
+  },
+  {
+    "id": "butler-office",
+    "platform": "android",
+    "account": "family_office",
+    "profile": "Family office accountant, 50, external, only needs finance and must see nothing private.",
+    "goal": "Review the household's finance items and what waits on the office.",
+    "locale": "en-US",
+    "geo": [25.2048, 55.2708],
+    "device": {"name": "Pixel 5, Android 12", "profile": "pixel_5", "android_api": 31, "font_scale": 1.0, "theme": "dark"}
   }
 ]
