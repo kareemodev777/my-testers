@@ -112,7 +112,11 @@ fi
 
 # --- the run ------------------------------------------------------------------------------
 . "$ROOT/scripts/butler_features.sh"
-TARGET=${1:?usage: local_run.sh <feature|persona,persona...> [model] [parallel]}
+TARGET=${1:?usage: local_run.sh <feature|all|persona,persona...> [model] [parallel]}
+if [ "$TARGET" = all ]; then   # every feature brief, one after the other (about 44 phones)
+  for f in $BUTLER_FEATURES; do bash "$0" "$f" "${2:-sonnet}" "${3:-2}" || echo "$f: failed, going on"; done
+  exit 0
+fi
 export MODEL=${2:-sonnet}; PARALLEL=${3:-3}
 export APK=${APK:-$ROOT/../madarX/madarx-concierge/apps/mobile/build/app/outputs/flutter-apk/app-debug.apk}
 export ACCOUNTS=${ACCOUNTS:-$HOME/.mobile-agent-testers/butler-qa-accounts.json}
