@@ -53,6 +53,8 @@ print("\n".join(f"export {k}={shlex.quote(str(v))}" for k,v in env.items()))' "$
   for kv in disk.dataPartition.size=4G hw.ramSize=4096 hw.keyboard=no; do
     grep -v "^${kv%%=*}[ =]" "$CFG" > "$CFG.tmp"; echo "$kv" >> "$CFG.tmp"; mv "$CFG.tmp" "$CFG"
   done
+  # A phone left over on this port (its run ended, the emulator did not) would clash with this one
+  for old in $(pgrep -f "qemu-system.*-port $PORT( |$)"); do kill "$old" 2>/dev/null; sleep 3; kill -9 "$old" 2>/dev/null; done
   echo "[$PERSONA] starting the emulator ($PROFILE, port $PORT)"
   emulator -avd "$AVD" -port "$PORT" -no-snapshot -wipe-data -no-boot-anim -noaudio -gpu host >"$RUN_DIR/$PERSONA.emulator.log" 2>&1 &
   EMU=$!
@@ -110,7 +112,9 @@ EOF
   mkdir -p "$RUN_DIR/results-$PERSONA"
   cp -R "$W/results" "$RUN_DIR/results-$PERSONA/" 2>/dev/null || true
   rm -f "$W/login.md"
-  adb emu kill >/dev/null 2>&1 || kill "$EMU" 2>/dev/null || true
+  adb emu kill >/dev/null 2>&1; sleep 5
+  for pid in $(pgrep -f "qemu-system.*-port $PORT( |$)") $EMU; do kill "$pid" 2>/dev/null; done
+  sleep 2; for pid in $(pgrep -f "qemu-system.*-port $PORT( |$)"); do kill -9 "$pid" 2>/dev/null; done
   echo "[$PERSONA] done: $(tail -1 "$LOG")"
   exit 0
 fi
