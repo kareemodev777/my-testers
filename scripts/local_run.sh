@@ -26,7 +26,10 @@ if [ "${1:-}" = --worker ]; then
   set +e   # one failed adb call (a phone briefly offline) must not end this persona's run
   IDX=${2%%:*}; PERSONA=${2#*:}; RUN_DIR=$3
   PORT=$((5560 + 2 * IDX)); export ANDROID_SERIAL="emulator-$PORT"
-  W="$RUN_DIR/work/$PERSONA"; LOG="$RUN_DIR/$PERSONA.log"
+  # The agent's working copy lives outside this git repo: inside it, the agent can take the
+  # repo's root for its own and look for its brief there
+  W="${TMPDIR:-/tmp}/mat-work/$(basename "$RUN_DIR")/$PERSONA"; LOG="$RUN_DIR/$PERSONA.log"
+  rm -rf "$W"; echo "$W" > "$RUN_DIR/$PERSONA.workdir"   # for scripts/live.py
   mkdir -p "$W"
   rsync -a --exclude .git --exclude runs --exclude results --exclude login.md \
     "$ROOT/AGENT_BRIEF.md" "$ROOT/personas.json" "$ROOT/briefs" "$ROOT/scripts" "$W/"
@@ -137,6 +140,7 @@ if [ -n "$FREE_GB" ]; then
 fi
 
 RUN_DIR="$ROOT/runs/local-$(date +%Y%m%d-%H%M%S)"; mkdir -p "$RUN_DIR"
+echo "$BRIEF" > "$RUN_DIR/brief.txt"   # for scripts/live.py
 echo "Brief $BRIEF, model $MODEL, $PARALLEL phone(s) at a time. Results: $RUN_DIR"
 i=0; for p in $(echo "$P" | tr ',' ' '); do echo "$i:$p"; i=$((i + 1)); done |
   xargs -P "$PARALLEL" -I{} bash "$0" --worker {} "$RUN_DIR" || true
@@ -144,9 +148,9 @@ i=0; for p in $(echo "$P" | tr ',' ' '); do echo "$i:$p"; i=$((i + 1)); done |
 for p in $(echo "$P" | tr ',' ' '); do
   [ -f "$RUN_DIR/results-$p/results/$p/findings.json" ] && continue
   echo "[$p] no report: one more try"
-  rm -rf "$RUN_DIR/results-$p" "$RUN_DIR/work/$p"
+  rm -rf "$RUN_DIR/results-$p"
   bash "$0" --worker "10:$p" "$RUN_DIR"   # alone: port 5580, free once the others are done
 done
-rm -rf "$RUN_DIR/work"
+rm -rf "${TMPDIR:-/tmp}/mat-work/$(basename "$RUN_DIR")"
 python3 "$ROOT/scripts/summarize.py" "$RUN_DIR" > "$RUN_DIR/SUMMARY.md" && echo "Summary: $RUN_DIR/SUMMARY.md"
 echo "Map of the screens: python3 scripts/dashboard.py $RUN_DIR"
