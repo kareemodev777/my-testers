@@ -23,6 +23,7 @@ IMAGE="system-images;android-35;google_apis;arm64-v8a"   # google_apis (not Play
 
 # --- one persona: worker mode, called by xargs below -------------------------------------
 if [ "${1:-}" = --worker ]; then
+  set +e   # one failed adb call (a phone briefly offline) must not end this persona's run
   IDX=${2%%:*}; PERSONA=${2#*:}; RUN_DIR=$3
   PORT=$((5560 + 2 * IDX)); export ANDROID_SERIAL="emulator-$PORT"
   W="$RUN_DIR/work/$PERSONA"; LOG="$RUN_DIR/$PERSONA.log"
@@ -63,6 +64,7 @@ print("\n".join(f"export {k}={shlex.quote(str(v))}" for k,v in env.items()))' "$
   # and never hand the agent a phone that is not up
   READY=""
   for _ in $(seq 1 300); do
+    adb get-state 2>/dev/null | grep -q device || adb reconnect offline >/dev/null 2>&1
     if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] &&
        adb shell pm path android 2>/dev/null | grep -q package: &&
        adb shell settings get global device_name >/dev/null 2>&1; then READY=1; break; fi
@@ -137,7 +139,14 @@ fi
 RUN_DIR="$ROOT/runs/local-$(date +%Y%m%d-%H%M%S)"; mkdir -p "$RUN_DIR"
 echo "Brief $BRIEF, model $MODEL, $PARALLEL phone(s) at a time. Results: $RUN_DIR"
 i=0; for p in $(echo "$P" | tr ',' ' '); do echo "$i:$p"; i=$((i + 1)); done |
-  xargs -P "$PARALLEL" -I{} bash "$0" --worker {} "$RUN_DIR"
+  xargs -P "$PARALLEL" -I{} bash "$0" --worker {} "$RUN_DIR" || true
+# A persona that left no report (its phone dropped out, the model API failed) gets one more try, alone
+for p in $(echo "$P" | tr ',' ' '); do
+  [ -f "$RUN_DIR/results-$p/results/$p/findings.json" ] && continue
+  echo "[$p] no report: one more try"
+  rm -rf "$RUN_DIR/results-$p" "$RUN_DIR/work/$p"
+  bash "$0" --worker "10:$p" "$RUN_DIR"   # alone: port 5580, free once the others are done
+done
 rm -rf "$RUN_DIR/work"
 python3 "$ROOT/scripts/summarize.py" "$RUN_DIR" > "$RUN_DIR/SUMMARY.md" && echo "Summary: $RUN_DIR/SUMMARY.md"
 echo "Map of the screens: python3 scripts/dashboard.py $RUN_DIR"
