@@ -1,14 +1,20 @@
-# Butler: calendar, inbox and email
+# Butler: the family calendar and who talks to whom
 
-Read briefs/butler/common.md first: sign-in, safety rules, the role map and the report
-fields all apply.
+Read briefs/butler/common.md first: sign-in, safety rules, the role map, leaks and gaps,
+and the report fields all apply. Do the situations of YOUR role below, in order, as that
+person would on a normal week. Then try the doors listed for your role.
 
-Mission: what is planned and who talks to whom.
+principal: open this week. Add "QA-test meeting with the family office" on Thursday 11:00,
+open it, then delete it (it is yours). Send the house manager, in the Inbox, "QA-test we
+have 8 guests on Friday". Open Email and read one (never send, reply or forward).
 
-1. Calendar: today, the week, one event's details. If you can create, add "QA-test
-   dentist" next Tuesday 10:00, then open it, then delete it (it is yours).
-2. Inbox: the conversations and the Waiting list. Open one conversation. Send
-   "QA-test" only in a conversation with a member of this household, never outside.
-3. Email (if your role has it): the list and one email. Never send, reply or forward.
-4. Check: times in the household's time zone (Dubai), dates in the app's language, empty
-   states that say what to do.
+family: find the children's events this week. Add "QA-test dentist for Lina" next Tuesday
+10:00, then delete it. Message the house manager "QA-test please book the car for Tuesday".
+
+house_manager: the house's week: staff leave, deliveries, family events that need staff.
+Answer any QA-test message waiting for you in the Inbox, inside the household only.
+
+family_office: the principal's calendar (meetings with the office, travel days) and the
+family's; the Inbox with the principal; Email. Record exists / read / act in `gaps`.
+
+Every role: times in Dubai time, dates in the app's language, empty states that say what to do.

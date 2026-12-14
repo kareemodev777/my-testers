@@ -279,8 +279,8 @@
     "id": "butler-office",
     "platform": "android",
     "account": "family_office",
-    "profile": "Family office accountant, 50, external, only needs finance and must see nothing private.",
-    "goal": "Review the household's finance items and what waits on the office.",
+    "profile": "Family office manager, 50, runs the principal's and the family's affairs: money, staff pay, properties, travel, documents. Methodical, works from a checklist, expects to see everything about the principal and the family.",
+    "goal": "Close the month: review every expense, what waits on the office, staff pay, travel and property costs, and the family's documents that expire soon.",
     "locale": "en-US",
     "geo": [25.2048, 55.2708],
     "device": {"name": "Pixel 5, Android 12", "profile": "pixel_5", "android_api": 31, "font_scale": 1.0, "theme": "dark"}

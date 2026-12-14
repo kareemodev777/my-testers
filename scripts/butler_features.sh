@@ -5,15 +5,15 @@ BUTLER_FEATURES="roles-tour butler-chat household-ops staff-requests calendar-co
 personas_for() {
   case "$1" in
     roles-tour)        echo butler-principal,butler-family,butler-teen,butler-child,butler-hm,butler-staff,butler-office ;;
-    butler-chat)       echo butler-principal,butler-family,butler-teen,butler-child,butler-hm,butler-staff ;;
-    household-ops)     echo butler-principal,butler-family,butler-teen,butler-child,butler-hm,butler-staff ;;
-    staff-requests)    echo butler-principal,butler-hm,butler-staff ;;
-    calendar-comms)    echo butler-principal,butler-family,butler-hm ;;
-    travel-bookings)   echo butler-principal,butler-family,butler-teen,butler-hm ;;
+    butler-chat)       echo butler-principal,butler-family,butler-teen,butler-child,butler-hm,butler-staff,butler-office ;;
+    household-ops)     echo butler-principal,butler-family,butler-teen,butler-child,butler-hm,butler-staff,butler-office ;;
+    staff-requests)    echo butler-principal,butler-hm,butler-staff,butler-office ;;
+    calendar-comms)    echo butler-principal,butler-family,butler-hm,butler-office ;;
+    travel-bookings)   echo butler-principal,butler-family,butler-teen,butler-hm,butler-office ;;
     finance)           echo butler-principal,butler-family,butler-teen,butler-hm,butler-office ;;
-    family-identity)   echo butler-principal,butler-family,butler-teen ;;
-    youth)             echo butler-child,butler-teen,butler-principal,butler-family ;;
-    properties-issues) echo butler-principal,butler-hm,butler-staff ;;
+    family-identity)   echo butler-principal,butler-family,butler-teen,butler-office ;;
+    youth)             echo butler-child,butler-teen,butler-principal,butler-family,butler-office ;;
+    properties-issues) echo butler-principal,butler-hm,butler-staff,butler-office ;;
     *) return 1 ;;
   esac
 }
