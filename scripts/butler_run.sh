@@ -1,35 +1,19 @@
 #!/usr/bin/env bash
 # Starts Butler role tests on Android: one workflow run per feature brief of briefs/butler/,
-# with the role personas that feature concerns.
+# with the role personas that feature concerns. On this Mac instead: scripts/local_run.sh.
 # Usage: bash scripts/butler_run.sh <feature|all|list> [model] [extra gh -f args...]
 #   bash scripts/butler_run.sh roles-tour
 #   bash scripts/butler_run.sh finance haiku
 #   bash scripts/butler_run.sh all sonnet -f record_video=true
 set -euo pipefail
 cd "$(dirname "$0")/.."
-
-personas_for() {
-  case "$1" in
-    roles-tour)        echo butler-principal,butler-family,butler-teen,butler-child,butler-hm,butler-staff,butler-office ;;
-    butler-chat)       echo butler-principal,butler-family,butler-teen,butler-child,butler-hm,butler-staff ;;
-    household-ops)     echo butler-principal,butler-family,butler-teen,butler-child,butler-hm,butler-staff ;;
-    staff-requests)    echo butler-principal,butler-hm,butler-staff ;;
-    calendar-comms)    echo butler-principal,butler-family,butler-hm ;;
-    travel-bookings)   echo butler-principal,butler-family,butler-teen,butler-hm ;;
-    finance)           echo butler-principal,butler-family,butler-teen,butler-hm,butler-office ;;
-    family-identity)   echo butler-principal,butler-family,butler-teen ;;
-    youth)             echo butler-child,butler-teen,butler-principal,butler-family ;;
-    properties-issues) echo butler-principal,butler-hm,butler-staff ;;
-    *) return 1 ;;
-  esac
-}
-FEATURES="roles-tour butler-chat household-ops staff-requests calendar-comms travel-bookings finance family-identity youth properties-issues"
+. scripts/butler_features.sh
 
 FEATURE=${1:-list}; MODEL=${2:-sonnet}; shift $(( $# > 2 ? 2 : $# )) || true
 if [ "$FEATURE" = list ]; then
-  for f in $FEATURES; do printf '%-18s %s\n' "$f" "$(personas_for "$f")"; done; exit 0
+  for f in $BUTLER_FEATURES; do printf '%-18s %s\n' "$f" "$(personas_for "$f")"; done; exit 0
 fi
-[ "$FEATURE" = all ] && TODO=$FEATURES || TODO=$FEATURE
+[ "$FEATURE" = all ] && TODO=$BUTLER_FEATURES || TODO=$FEATURE
 
 for f in $TODO; do
   P=$(personas_for "$f") || { echo "Unknown feature: $f (try: list)"; exit 1; }

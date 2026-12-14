@@ -29,6 +29,7 @@ export APP_ID
 # scripts/device_state.py already refuses such a value; the same rule applies here.
 case "$APP_ID" in ""|*[!A-Za-z0-9._-]*) echo "::error::invalid app id from the APK or app_id: refusing to pass it to adb"; exit 1 ;; esac
 adb install -r -g app.apk || adb install -r app.apk
+adb shell pm path "$APP_ID" 2>/dev/null | grep -q package: || { echo "::error::the app is not installed on the phone: no agent started"; exit 1; }
 adb shell settings put system font_scale "${FONT_SCALE:-1.0}"
 [ "${THEME:-light}" = dark ] && adb shell cmd uimode night yes
 # High contrast text and color blindness filter. Animations are already off on every emulator (disable-animations in the workflow).
@@ -181,7 +182,7 @@ case "${MAP:-none}" in
     : > "$ECR_ACTION_LOG"
     PATH="$PWD/scripts/android/shim:$PATH" claude -p "Read $BRIEF and personas.json, then do the mission until the final report. PERSONA=$PERSONA PLATFORM=android APP_ID=$APP_ID. $SETTINGS Report anything that does not fit this screen (cut text, off-screen buttons, broken layout)." \
       --model "${MODEL:-sonnet}" --max-turns 400 --output-format json --tools "$AGENT_TOOLS" --allowedTools "$ALLOWED" \
-      > results/agent-output.json 2> results/agent-errors.txt
+      ${CLAUDE_EXTRA_ARGS:-} > results/agent-output.json 2> results/agent-errors.txt   # CLAUDE_EXTRA_ARGS: local runs only (scripts/local_run.sh)
     CODE=$?
     python3 scripts/agent_status.py results/agent-output.json results/agent-errors.txt "$PERSONA" || true
     python3 scripts/ecr_trace.py "results/$PERSONA" --persona "$PERSONA" --app-id "$APP_ID" --agent-output results/agent-output.json || true   # never fails the run
